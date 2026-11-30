@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "components/pagination.html" import render_pagination %}
+{% block title %}Batches | Trainer Platform{% endblock %}
+{% block page_heading %}Batch Management{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Training Batches</h2>
+    <p class="text-muted small mb-0">Schedule cohorts, capacities, and delivery modes</p>
+  </div>
+  <a href="{{ url_for('programs.create_batch') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> New Batch</a>
+</div>
+
+<div class="card card-clean mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small text-muted mb-1">Program</label>
+        <select name="program_id" class="form-select">
+          <option value="">All Programs</option>
+          {% for p in programs %}
+            <option value="{{ p.id }}" {% if selected_program_id == p.id %}selected{% endif %}>{{ p.code }} - {{ p.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small text-muted mb-1">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All Statuses</option>
+          {% for st in ['planned', 'ongoing', 'completed', 'cancelled'] %}
+            <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+        <a href="{{ url_for('programs.list_batches') }}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card card-clean">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>Code</th><th>Batch</th><th>Program</th><th>Schedule</th><th>Capacity</th><th>Mode</th><th>Status</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for b in batches %}
+          <tr>
+            <td class="small text-muted fw-semibold">{{ b.batch_code }}</td>
+            <td><a href="{{ url_for('programs.view_batch', batch_id=b.id) }}" class="fw-semibold text-decoration-none">{{ b.name }}</a></td>
+            <td class="small">{{ b.program.title }}</td>
+            <td class="small text-nowrap">{{ b.start_date }} &rarr; {{ b.end_date }}</td>
+            <td>{{ b.enrolled_count }} / {{ b.capacity }}</td>
+            <td class="text-capitalize small">{{ b.mode.replace('_', ' ') }}</td>
+            <td><span class="badge bg-info-subtle text-info text-capitalize">{{ b.status }}</span></td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('programs.view_batch', batch_id=b.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+              <a href="{{ url_for('programs.edit_batch', batch_id=b.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No batches found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ render_pagination(pagination, 'programs.list_batches', {'status': selected_status, 'program_id': selected_program_id}) }}
+{% endblock %}

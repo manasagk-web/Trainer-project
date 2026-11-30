@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "components/pagination.html" import render_pagination %}
+{% block title %}Performance &amp; Feedback | Trainer Platform{% endblock %}
+{% block page_heading %}Performance &amp; Feedback{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Trainer Evaluations</h2>
+    <p class="text-muted small mb-0">Track ratings across punctuality, delivery, and learner engagement</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('reports.export_performance') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i> Export CSV</a>
+    <a href="{{ url_for('performance.create_review') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> New Evaluation</a>
+  </div>
+</div>
+
+<div class="card card-clean mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-9">
+        <label class="form-label small text-muted mb-1">Filter by Trainer</label>
+        <select name="trainer_id" class="form-select">
+          <option value="">All Trainers</option>
+          {% for t in trainers %}
+            <option value="{{ t.id }}" {% if selected_trainer_id == t.id %}selected{% endif %}>{{ t.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+        <a href="{{ url_for('performance.list_reviews') }}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card card-clean">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>Date</th><th>Trainer</th><th>Batch</th><th>Overall</th><th>Breakdown (P/D/E)</th><th>Comments</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for r in reviews %}
+          <tr>
+            <td class="small text-nowrap">{{ r.review_date.strftime('%Y-%m-%d') }}</td>
+            <td class="fw-semibold">{{ r.trainer.full_name }}</td>
+            <td class="small">{{ r.batch.batch_code if r.batch else 'General' }}</td>
+            <td><span class="badge bg-warning-subtle text-warning-emphasis">{{ r.rating }} / 5</span></td>
+            <td class="small">{{ r.punctuality_score }} / {{ r.delivery_score }} / {{ r.engagement_score }}</td>
+            <td class="small text-muted" style="max-width: 280px;">{{ r.feedback_comments or '-' }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('performance.edit_review', review_id=r.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+              <form method="post" action="{{ url_for('performance.delete_review', review_id=r.id) }}" class="d-inline" data-confirm="Delete this performance review?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No performance evaluations recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ render_pagination(pagination, 'performance.list_reviews', {'trainer_id': selected_trainer_id}) }}
+{% endblock %}

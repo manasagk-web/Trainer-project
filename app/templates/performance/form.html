@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit Review" if is_edit else "New Performance Review" }} | Trainer Platform{% endblock %}
+{% block page_heading %}{{ "Edit Review" if is_edit else "New Performance Review" }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card card-clean">
+      <div class="card-header bg-white py-3 fw-semibold">{{ "Update Evaluation" if is_edit else "Submit Trainer Evaluation" }}</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.trainer_id.label(class="form-label") }}
+              {{ form.trainer_id(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.batch_id.label(class="form-label") }}
+              {{ form.batch_id(class="form-select") }}
+            </div>
+            <div class="col-md-4">
+              {{ form.review_date.label(class="form-label") }}
+              {{ form.review_date(class="form-control", type="date") }}
+            </div>
+            <div class="col-md-4">
+              {{ form.rating.label(class="form-label") }}
+              {{ form.rating(class="form-select") }}
+            </div>
+            <div class="col-md-4">
+              {{ form.punctuality_score.label(class="form-label") }}
+              {{ form.punctuality_score(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.delivery_score.label(class="form-label") }}
+              {{ form.delivery_score(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.engagement_score.label(class="form-label") }}
+              {{ form.engagement_score(class="form-select") }}
+            </div>
+            <div class="col-12">
+              {{ form.feedback_comments.label(class="form-label") }}
+              {{ form.feedback_comments(class="form-control", rows="4", placeholder="Strengths, coaching suggestions, and learner feedback...") }}
+            </div>
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            {{ form.submit(class="btn btn-primary") }}
+            <a href="{{ url_for('performance.list_reviews') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

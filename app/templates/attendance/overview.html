@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Attendance Overview | Trainer Platform{% endblock %}
+{% block page_heading %}Attendance Management{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Daily Attendance Tracking</h2>
+    <p class="text-muted small mb-0">Mark session attendance for {{ target_date.strftime('%B %d, %Y') }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('attendance.history') }}" class="btn btn-outline-secondary">Attendance History</a>
+    <a href="{{ url_for('attendance.mark_attendance') }}" class="btn btn-primary"><i class="bi bi-check2-square me-1"></i> Detailed Entry</a>
+  </div>
+</div>
+
+<div class="card card-clean mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small text-muted mb-1">Select Date</label>
+        <input type="date" name="date" value="{{ target_date.isoformat() }}" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100">Load Sessions</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card card-clean">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>Time</th><th>Trainer</th><th>Session &amp; Batch</th><th>Current Status</th><th>Mark Attendance</th></tr>
+      </thead>
+      <tbody>
+        {% for s in sessions %}
+          {% set rec = s.attendance_record %}
+          <tr>
+            <td class="small text-nowrap">{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
+            <td class="fw-semibold">{{ s.trainer.full_name }}</td>
+            <td>
+              <div>{{ s.session_title }}</div>
+              <small class="text-muted">{{ s.batch.batch_code }} - {{ s.batch.name }}</small>
+            </td>
+            <td>
+              {% if rec %}
+                <span class="badge bg-info-subtle text-info text-capitalize">{{ rec.status }}</span>
+              {% else %}
+                <span class="badge bg-secondary-subtle text-secondary">Unmarked</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('attendance.mark_single', assignment_id=s.id) }}" class="d-flex flex-wrap gap-1 align-items-center">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="status" class="form-select form-select-sm" style="width: 120px;">
+                  {% for st in ['present', 'late', 'absent', 'excused'] %}
+                    <option value="{{ st }}" {% if rec and rec.status == st %}selected{% endif %}>{{ st|capitalize }}</option>
+                  {% endfor %}
+                </select>
+                <input type="time" name="check_in_time" value="{{ rec.check_in_time.strftime('%H:%M') if rec and rec.check_in_time else '' }}" class="form-control form-control-sm" style="width: 110px;" title="Check In">
+                <input type="text" name="remarks" value="{{ rec.remarks if rec and rec.remarks else '' }}" class="form-control form-control-sm" style="width: 150px;" placeholder="Remarks">
+                <button type="submit" class="btn btn-sm btn-primary">Save</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No scheduled sessions on {{ target_date }}.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

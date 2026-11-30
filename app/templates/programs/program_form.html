@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit Program" if is_edit else "Create Program" }} | Trainer Platform{% endblock %}
+{% block page_heading %}{{ "Edit Program" if is_edit else "Create Program" }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card card-clean">
+      <div class="card-header bg-white py-3 fw-semibold">{{ "Update Program" if is_edit else "New Training Program" }}</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-4">
+              {{ form.code.label(class="form-label") }}
+              {{ form.code(class="form-control", placeholder="PRG-101") }}
+              {% for err in form.code.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-8">
+              {{ form.title.label(class="form-label") }}
+              {{ form.title(class="form-control") }}
+              {% for err in form.title.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-5">
+              {{ form.category.label(class="form-label") }}
+              {{ form.category(class="form-control", placeholder="Software Engineering") }}
+              {% for err in form.category.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-3">
+              {{ form.duration_hours.label(class="form-label") }}
+              {{ form.duration_hours(class="form-control", type="number") }}
+              {% for err in form.duration_hours.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+              {{ form.level.label(class="form-label") }}
+              {{ form.level(class="form-select") }}
+            </div>
+            <div class="col-12">
+              {{ form.description.label(class="form-label") }}
+              {{ form.description(class="form-control", rows="3") }}
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                {{ form.is_active(class="form-check-input") }}
+                {{ form.is_active.label(class="form-check-label") }}
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            {{ form.submit(class="btn btn-primary") }}
+            <a href="{{ url_for('programs.list_programs') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

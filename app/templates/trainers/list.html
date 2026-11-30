@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "components/pagination.html" import render_pagination %}
+{% block title %}Trainers | Trainer Platform{% endblock %}
+{% block page_heading %}Trainer Management{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Trainers Directory</h2>
+    <p class="text-muted small mb-0">Manage instructor profiles, certifications, and status</p>
+  </div>
+  <a href="{{ url_for('trainers.create_trainer') }}" class="btn btn-primary">
+    <i class="bi bi-person-plus me-1"></i> Add Trainer
+  </a>
+</div>
+
+<div class="card card-clean mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label small text-muted mb-1">Search</label>
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Name, employee code, specialization, or email...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All Statuses</option>
+          <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+          <option value="on_leave" {% if status == 'on_leave' %}selected{% endif %}>On Leave</option>
+          <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1"><i class="bi bi-search me-1"></i> Filter</button>
+        <a href="{{ url_for('trainers.list_trainers') }}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card card-clean">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Trainer</th>
+          <th>Specialization</th>
+          <th>Type</th>
+          <th>Avg Rating</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in trainers %}
+          <tr>
+            <td class="fw-semibold text-muted small">{{ t.employee_code }}</td>
+            <td>
+              <a href="{{ url_for('trainers.view_trainer', trainer_id=t.id) }}" class="fw-semibold text-decoration-none">{{ t.full_name }}</a>
+              <div class="small text-muted">{{ t.email }}</div>
+            </td>
+            <td>{{ t.specialization }}</td>
+            <td class="text-capitalize small">{{ t.employment_type.replace('_', ' ') }}</td>
+            <td>
+              {% if t.performance_reviews %}
+                <span class="badge bg-warning-subtle text-warning-emphasis">{{ t.average_rating }} / 5</span>
+              {% else %}
+                <span class="text-muted small">No reviews</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if t.status == 'active' %}
+                <span class="badge bg-success-subtle text-success">Active</span>
+              {% elif t.status == 'on_leave' %}
+                <span class="badge bg-warning-subtle text-warning-emphasis">On Leave</span>
+              {% else %}
+                <span class="badge bg-secondary-subtle text-secondary">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('trainers.view_trainer', trainer_id=t.id) }}" class="btn btn-sm btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
+              <a href="{{ url_for('trainers.edit_trainer', trainer_id=t.id) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+              <form method="post" action="{{ url_for('trainers.toggle_status', trainer_id=t.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-warning" title="Toggle Active/Inactive"><i class="bi bi-arrow-repeat"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No trainers matched your criteria.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ render_pagination(pagination, 'trainers.list_trainers', {'q': q, 'status': status}) }}
+{% endblock %}

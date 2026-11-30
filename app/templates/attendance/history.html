@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "components/pagination.html" import render_pagination %}
+{% block title %}Attendance History | Trainer Platform{% endblock %}
+{% block page_heading %}Attendance History{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Attendance Logs</h2>
+    <p class="text-muted small mb-0">Filtered attendance rate: <strong>{{ attendance_rate }}%</strong></p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('reports.export_attendance') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i> Export CSV</a>
+    <a href="{{ url_for('attendance.overview') }}" class="btn btn-primary btn-sm">Daily View</a>
+  </div>
+</div>
+
+<div class="card card-clean mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small text-muted mb-1">Trainer</label>
+        <select name="trainer_id" class="form-select">
+          <option value="">All Trainers</option>
+          {% for t in trainers %}
+            <option value="{{ t.id }}" {% if selected_trainer_id == t.id %}selected{% endif %}>{{ t.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small text-muted mb-1">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All Statuses</option>
+          {% for st in ['present', 'late', 'absent', 'excused'] %}
+            <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+        <a href="{{ url_for('attendance.history') }}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card card-clean">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>Date</th><th>Trainer</th><th>Session</th><th>Check In / Out</th><th>Status</th><th>Remarks</th></tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+          <tr>
+            <td>{{ r.date.strftime('%Y-%m-%d') }}</td>
+            <td class="fw-semibold">{{ r.trainer.full_name }}</td>
+            <td>{{ r.assignment.session_title }}</td>
+            <td class="small text-muted">
+              {{ r.check_in_time.strftime('%H:%M') if r.check_in_time else '-' }} /
+              {{ r.check_out_time.strftime('%H:%M') if r.check_out_time else '-' }}
+            </td>
+            <td><span class="badge bg-info-subtle text-info text-capitalize">{{ r.status }}</span></td>
+            <td class="small text-muted">{{ r.remarks or '-' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No attendance records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ render_pagination(pagination, 'attendance.history', {'trainer_id': selected_trainer_id, 'status': selected_status}) }}
+{% endblock %}

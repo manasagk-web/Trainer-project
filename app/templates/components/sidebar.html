@@ -1,0 +1,69 @@
+<aside id="appSidebar" class="app-sidebar">
+  <div class="brand-header d-flex align-items-center gap-2">
+    <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center" style="width:38px;height:38px;">
+      <i class="bi bi-mortarboard-fill fs-5"></i>
+    </div>
+    <div>
+      <div class="fw-bold text-white lh-sm">TrainerHub</div>
+      <small class="text-secondary" style="font-size: 0.72rem;">Training Operations</small>
+    </div>
+  </div>
+
+  <div class="flex-grow-1 overflow-auto pb-4">
+    <div class="nav-section-title">Overview</div>
+    <a class="nav-link {% if request.blueprint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">
+      <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+
+    {% if current_user.is_admin_or_manager %}
+      <div class="nav-section-title">Management</div>
+      <a class="nav-link {% if request.blueprint == 'trainers' %}active{% endif %}" href="{{ url_for('trainers.list_trainers') }}">
+        <i class="bi bi-people"></i> Trainers
+      </a>
+      <a class="nav-link {% if request.blueprint == 'programs' and 'batches' not in request.path %}active{% endif %}" href="{{ url_for('programs.list_programs') }}">
+        <i class="bi bi-journal-bookmark"></i> Programs
+      </a>
+      <a class="nav-link {% if request.blueprint == 'programs' and 'batches' in request.path %}active{% endif %}" href="{{ url_for('programs.list_batches') }}">
+        <i class="bi bi-layers"></i> Batches
+      </a>
+      <a class="nav-link {% if request.blueprint == 'scheduling' %}active{% endif %}" href="{{ url_for('scheduling.list_assignments') }}">
+        <i class="bi bi-calendar-week"></i> Scheduling
+      </a>
+
+      <div class="nav-section-title">Tracking &amp; Insights</div>
+      <a class="nav-link {% if request.blueprint == 'attendance' %}active{% endif %}" href="{{ url_for('attendance.overview') }}">
+        <i class="bi bi-clipboard2-check"></i> Attendance
+      </a>
+      <a class="nav-link {% if request.blueprint == 'performance' %}active{% endif %}" href="{{ url_for('performance.list_reviews') }}">
+        <i class="bi bi-award"></i> Performance
+      </a>
+      <a class="nav-link {% if request.blueprint == 'reports' and 'notifications' not in request.path %}active{% endif %}" href="{{ url_for('reports.analytics') }}">
+        <i class="bi bi-bar-chart-line"></i> Reports &amp; Analytics
+      </a>
+    {% else %}
+      <div class="nav-section-title">My Workspace</div>
+      <a class="nav-link {% if request.blueprint == 'scheduling' %}active{% endif %}" href="{{ url_for('scheduling.my_schedule') }}">
+        <i class="bi bi-calendar-check"></i> My Schedule
+      </a>
+      <a class="nav-link {% if request.blueprint == 'attendance' %}active{% endif %}" href="{{ url_for('attendance.my_attendance') }}">
+        <i class="bi bi-clipboard2-check"></i> My Attendance
+      </a>
+      <a class="nav-link {% if request.blueprint == 'performance' %}active{% endif %}" href="{{ url_for('performance.my_performance') }}">
+        <i class="bi bi-star"></i> My Feedback
+      </a>
+    {% endif %}
+
+    <div class="nav-section-title">System</div>
+    <a class="nav-link {% if request.endpoint == 'reports.notifications' %}active{% endif %}" href="{{ url_for('reports.notifications') }}">
+      <i class="bi bi-bell"></i> Notifications
+      {% if unread_notification_count > 0 %}
+        <span class="badge bg-danger ms-auto">{{ unread_notification_count }}</span>
+      {% endif %}
+    </a>
+    {% if current_user.role == 'admin' %}
+      <a class="nav-link {% if request.endpoint in ['auth.users', 'auth.create_user'] %}active{% endif %}" href="{{ url_for('auth.users') }}">
+        <i class="bi bi-shield-lock"></i> User Accounts
+      </a>
+    {% endif %}
+  </div>
+</aside>

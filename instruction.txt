@@ -1,0 +1,91 @@
+Absolutely! Below is a comprehensive, ready-to-use AI development prompt for building a complete Trainer Management Platform using Python, Flask, HTML, CSS, Bootstrap, and MySQL.
+
+The prompt explicitly prohibits frontend frameworks such as React, Angular, and Vue. It focuses on a traditional Flask-based architecture with server-rendered HTML templates.
+
+Trainer Management Platform – Development Prompt
+Project development prompt
+
+Ready to copy
+Copy the complete prompt below and give it to ChatGPT, Claude, Cursor, or another AI coding assistant.
+
+Recommended technology stack
+Layer
+
+Technology
+
+Backend
+
+Python + Flask
+
+Frontend
+
+HTML5 + CSS3
+
+UI Framework
+
+Bootstrap 5
+
+Templates
+
+Jinja2
+
+Database
+
+MySQL
+
+ORM
+
+Flask-SQLAlchemy
+
+Authentication
+
+Flask-Login
+
+Form validation
+
+Flask-WTF
+
+Charts
+
+Chart.js
+
+Icons
+
+Bootstrap Icons
+
+JavaScript
+
+Vanilla JavaScript
+
+Suggested application design
+GYM Dashboard (Admin Panel) by Chandu  on Dribbble
+ 
+Manager Dashboard | Team Training Management & Analytics | TrainMeUK
+ 
+Works Seamlessly With Microsoft 365 | SSO, Teams & Outlook Integration | TrainMeUK
+
+ 
+Recommended development sequence
+I recommend developing the platform in this order:
+
+Phase 1: Project setup, Flask configuration, and MySQL connection.
+
+Phase 2: Login, logout, and role-based authentication.
+
+Phase 3: Admin dashboard and sidebar layout.
+
+Phase 4: Trainer management (CRUD).
+
+Phase 5: Training programs and batch management.
+
+Phase 6: Trainer assignment and scheduling.
+
+Phase 7: Attendance management.
+
+Phase 8: Performance and feedback management.
+
+Phase 9: Reports, analytics, and notifications.
+
+Phase 10: Testing, security, and deployment.
+
+My recommendation: Use Flask Blueprints and Jinja2 templates from the beginning. This will make the application easier to maintain as the number of modules increases, without requiring any frontend framework.

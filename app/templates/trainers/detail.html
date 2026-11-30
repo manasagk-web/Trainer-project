@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ trainer.full_name }} | Trainer Profile{% endblock %}
+{% block page_heading %}Trainer Profile{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">{{ trainer.full_name }} <span class="badge bg-light text-dark border fs-6">{{ trainer.employee_code }}</span></h2>
+    <p class="text-muted small mb-0">{{ trainer.specialization }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('trainers.edit_trainer', trainer_id=trainer.id) }}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-pencil me-1"></i> Edit
+    </a>
+    {% if current_user.role == 'admin' %}
+      <form method="post" action="{{ url_for('trainers.delete_trainer', trainer_id=trainer.id) }}" data-confirm="Delete this trainer and all associated records?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i> Delete</button>
+      </form>
+    {% endif %}
+    <a href="{{ url_for('trainers.list_trainers') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-4">
+    <div class="card card-clean h-100">
+      <div class="card-body">
+        <h6 class="fw-bold text-uppercase text-muted small mb-3">Profile Details</h6>
+        <dl class="row small mb-0">
+          <dt class="col-5 text-muted">Email</dt><dd class="col-7">{{ trainer.email }}</dd>
+          <dt class="col-5 text-muted">Phone</dt><dd class="col-7">{{ trainer.phone or '-' }}</dd>
+          <dt class="col-5 text-muted">Experience</dt><dd class="col-7">{{ trainer.experience_years }} years</dd>
+          <dt class="col-5 text-muted">Employment</dt><dd class="col-7 text-capitalize">{{ trainer.employment_type.replace('_', ' ') }}</dd>
+          <dt class="col-5 text-muted">Hourly Rate</dt><dd class="col-7">{{ ('$' ~ trainer.hourly_rate) if trainer.hourly_rate else '-' }}</dd>
+          <dt class="col-5 text-muted">Status</dt><dd class="col-7 text-capitalize">{{ trainer.status.replace('_', ' ') }}</dd>
+          <dt class="col-5 text-muted">Avg Rating</dt><dd class="col-7 fw-bold">{{ trainer.average_rating }} / 5</dd>
+        </dl>
+        <hr>
+        <div class="small">
+          <div class="fw-semibold mb-1">Certifications</div>
+          <p class="text-muted mb-2">{{ trainer.certifications or 'None listed' }}</p>
+          <div class="fw-semibold mb-1">Bio</div>
+          <p class="text-muted mb-0">{{ trainer.bio or 'No bio added.' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card card-clean mb-3">
+      <div class="card-header bg-white py-3 fw-semibold">Recent Assigned Sessions</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr><th>Date</th><th>Time</th><th>Session</th><th>Batch</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for a in assignments %}
+              <tr>
+                <td>{{ a.session_date.strftime('%Y-%m-%d') }}</td>
+                <td class="small">{{ a.start_time.strftime('%H:%M') }}-{{ a.end_time.strftime('%H:%M') }}</td>
+                <td>{{ a.session_title }}</td>
+                <td class="small">{{ a.batch.batch_code }}</td>
+                <td><span class="badge bg-light text-dark border text-capitalize">{{ a.status }}</span></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No assignments yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card card-clean">
+      <div class="card-header bg-white py-3 fw-semibold">Recent Performance Feedback</div>
+      <div class="list-group list-group-flush">
+        {% for r in reviews %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between">
+              <strong class="small">{{ r.review_date.strftime('%Y-%m-%d') }}</strong>
+              <span class="badge bg-warning-subtle text-warning-emphasis">{{ r.rating }} / 5</span>
+            </div>
+            <p class="small text-muted mb-0 mt-1">{{ r.feedback_comments or 'No comments.' }}</p>
+          </div>
+        {% else %}
+          <div class="p-3 text-center text-muted small">No reviews recorded yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

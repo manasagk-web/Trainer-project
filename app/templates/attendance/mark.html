@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance | Trainer Platform{% endblock %}
+{% block page_heading %}Mark Attendance{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card card-clean">
+      <div class="card-header bg-white py-3 fw-semibold">Record Session Attendance</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.assignment_id.label(class="form-label") }}
+            {{ form.assignment_id(class="form-select") }}
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              {{ form.status.label(class="form-label") }}
+              {{ form.status(class="form-select") }}
+            </div>
+            <div class="col-md-4">
+              {{ form.check_in_time.label(class="form-label") }}
+              {{ form.check_in_time(class="form-control", type="time") }}
+            </div>
+            <div class="col-md-4">
+              {{ form.check_out_time.label(class="form-label") }}
+              {{ form.check_out_time(class="form-control", type="time") }}
+              {% for err in form.check_out_time.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+          <div class="mb-4">
+            {{ form.remarks.label(class="form-label") }}
+            {{ form.remarks(class="form-control", placeholder="Optional attendance notes") }}
+          </div>
+          {{ form.submit(class="btn btn-primary") }}
+          <a href="{{ url_for('attendance.overview') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

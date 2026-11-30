@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Trainer Management Platform{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Operations Dashboard</h2>
+    <p class="text-muted small mb-0">Overview for {{ today.strftime('%B %d, %Y') }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('trainers.create_trainer') }}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-person-plus me-1"></i> Add Trainer
+    </a>
+    <a href="{{ url_for('scheduling.create_assignment') }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-calendar-plus me-1"></i> Schedule Session
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card p-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted small">Active Trainers</div>
+          <div class="fs-3 fw-bold">{{ active_trainers }} <span class="fs-6 text-muted fw-normal">/ {{ total_trainers }}</span></div>
+        </div>
+        <div class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card p-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted small">Ongoing Batches</div>
+          <div class="fs-3 fw-bold">{{ ongoing_batches }}</div>
+          <div class="small text-muted">{{ active_programs }} active programs</div>
+        </div>
+        <div class="kpi-icon bg-success-subtle text-success"><i class="bi bi-layers-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card p-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted small">Today's Sessions</div>
+          <div class="fs-3 fw-bold">{{ todays_sessions_count }}</div>
+          <div class="small text-muted">Attendance rate: {{ attendance_rate }}%</div>
+        </div>
+        <div class="kpi-icon bg-warning-subtle text-warning"><i class="bi bi-calendar-event-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card p-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted small">Avg Trainer Rating</div>
+          <div class="fs-3 fw-bold">{{ avg_rating }} <span class="fs-6 text-muted fw-normal">/ 5</span></div>
+        </div>
+        <div class="kpi-icon bg-info-subtle text-info"><i class="bi bi-star-fill"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card card-clean h-100">
+      <div class="card-header bg-white py-3 fw-semibold">Trainer Availability Status</div>
+      <div class="card-body" style="height: 260px;">
+        <canvas id="trainerStatusChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card card-clean h-100">
+      <div class="card-header bg-white py-3 fw-semibold">Attendance Distribution</div>
+      <div class="card-body" style="height: 260px;">
+        <canvas id="attendanceBreakdownChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card card-clean h-100">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Upcoming Sessions (Next 7 Days)</span>
+        <a href="{{ url_for('scheduling.list_assignments') }}" class="small text-decoration-none">View schedule</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Session</th>
+              <th>Trainer</th>
+              <th>Batch</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in upcoming_sessions %}
+              <tr>
+                <td class="small text-nowrap">
+                  <div class="fw-semibold">{{ s.session_date.strftime('%b %d') }}</div>
+                  <div class="text-muted">{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</div>
+                </td>
+                <td>{{ s.session_title }}</td>
+                <td><a href="{{ url_for('trainers.view_trainer', trainer_id=s.trainer.id) }}" class="text-decoration-none">{{ s.trainer.full_name }}</a></td>
+                <td><span class="badge bg-light text-dark border">{{ s.batch.batch_code }}</span></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center text-muted py-4">No upcoming sessions in the next 7 days.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card card-clean h-100">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Recent Performance Reviews</span>
+        <a href="{{ url_for('performance.list_reviews') }}" class="small text-decoration-none">All reviews</a>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for r in recent_reviews %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center">
+              <strong class="small">{{ r.trainer.full_name }}</strong>
+              <span class="badge bg-warning-subtle text-warning-emphasis">{{ r.rating }} / 5 <i class="bi bi-star-fill"></i></span>
+            </div>
+            <p class="small text-muted mb-1">{{ r.feedback_comments or 'No comments provided.' }}</p>
+            <small class="text-secondary">{{ r.review_date.strftime('%Y-%m-%d') }}</small>
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted small">No reviews recorded yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const statusData = {{ trainer_status_counts | tojson }};
+    window.TrainerCharts.renderDoughnut(
+      "trainerStatusChart",
+      Object.keys(statusData),
+      Object.values(statusData),
+      ["#10b981", "#f59e0b", "#6b7280"]
+    );
+
+    const attData = {{ attendance_breakdown | tojson }};
+    window.TrainerCharts.renderBar(
+      "attendanceBreakdownChart",
+      Object.keys(attData),
+      [{
+        label: "Sessions",
+        data: Object.values(attData),
+        backgroundColor: ["#2563eb", "#f59e0b", "#ef4444", "#8b5cf6"],
+        borderRadius: 6
+      }]
+    );
+  });
+</script>
+{% endblock %}

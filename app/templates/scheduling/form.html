@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit Assignment" if is_edit else "Assign Session" }} | Trainer Platform{% endblock %}
+{% block page_heading %}{{ "Edit Assignment" if is_edit else "Schedule Trainer Session" }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card card-clean">
+      <div class="card-header bg-white py-3 fw-semibold">{{ "Update Session Assignment" if is_edit else "New Session Assignment" }}</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.trainer_id.label(class="form-label") }}
+              {{ form.trainer_id(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.batch_id.label(class="form-label") }}
+              {{ form.batch_id(class="form-select") }}
+            </div>
+            <div class="col-12">
+              {{ form.session_title.label(class="form-label") }}
+              {{ form.session_title(class="form-control", placeholder="e.g., Module 3: REST APIs & Auth") }}
+              {% for err in form.session_title.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+              {{ form.session_date.label(class="form-label") }}
+              {{ form.session_date(class="form-control", type="date") }}
+              {% for err in form.session_date.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+              {{ form.start_time.label(class="form-label") }}
+              {{ form.start_time(class="form-control", type="time") }}
+              {% for err in form.start_time.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+              {{ form.end_time.label(class="form-label") }}
+              {{ form.end_time(class="form-control", type="time") }}
+              {% for err in form.end_time.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.role_in_batch.label(class="form-label") }}
+              {{ form.role_in_batch(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.status.label(class="form-label") }}
+              {{ form.status(class="form-select") }}
+            </div>
+            <div class="col-12">
+              {{ form.notes.label(class="form-label") }}
+              {{ form.notes(class="form-control", rows="3") }}
+            </div>
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            {{ form.submit(class="btn btn-primary") }}
+            <a href="{{ url_for('scheduling.list_assignments') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

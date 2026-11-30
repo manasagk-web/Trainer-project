@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "components/pagination.html" import render_pagination %}
+{% block title %}Scheduling | Trainer Platform{% endblock %}
+{% block page_heading %}Trainer Assignment &amp; Scheduling{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Training Schedule</h2>
+    <p class="text-muted small mb-0">Assign trainers to sessions with automatic overlap conflict detection</p>
+  </div>
+  <a href="{{ url_for('scheduling.create_assignment') }}" class="btn btn-primary">
+    <i class="bi bi-calendar-plus me-1"></i> Assign Session
+  </a>
+</div>
+
+<div class="card card-clean mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Trainer</label>
+        <select name="trainer_id" class="form-select">
+          <option value="">All Trainers</option>
+          {% for t in trainers %}
+            <option value="{{ t.id }}" {% if selected_trainer_id == t.id %}selected{% endif %}>{{ t.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Batch</label>
+        <select name="batch_id" class="form-select">
+          <option value="">All Batches</option>
+          {% for b in batches %}
+            <option value="{{ b.id }}" {% if selected_batch_id == b.id %}selected{% endif %}>{{ b.batch_code }} - {{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted mb-1">From</label>
+        <input type="date" name="date_from" value="{{ date_from }}" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted mb-1">To</label>
+        <input type="date" name="date_to" value="{{ date_to }}" class="form-control">
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+        <a href="{{ url_for('scheduling.list_assignments') }}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card card-clean">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>Date &amp; Time</th><th>Session</th><th>Trainer</th><th>Batch</th><th>Role</th><th>Status</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for a in assignments %}
+          <tr>
+            <td class="text-nowrap small">
+              <div class="fw-semibold">{{ a.session_date.strftime('%Y-%m-%d') }}</div>
+              <div class="text-muted">{{ a.start_time.strftime('%H:%M') }} - {{ a.end_time.strftime('%H:%M') }}</div>
+            </td>
+            <td class="fw-semibold">{{ a.session_title }}</td>
+            <td>{{ a.trainer.full_name }}</td>
+            <td><span class="badge bg-light text-dark border">{{ a.batch.batch_code }}</span></td>
+            <td class="text-capitalize small">{{ a.role_in_batch }}</td>
+            <td>
+              {% if a.status == 'completed' %}
+                <span class="badge bg-success-subtle text-success">Completed</span>
+              {% elif a.status == 'cancelled' %}
+                <span class="badge bg-danger-subtle text-danger">Cancelled</span>
+              {% else %}
+                <span class="badge bg-primary-subtle text-primary">Scheduled</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('scheduling.edit_assignment', assignment_id=a.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+              <form method="post" action="{{ url_for('scheduling.delete_assignment', assignment_id=a.id) }}" class="d-inline" data-confirm="Delete this scheduled session?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No scheduled assignments found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ render_pagination(pagination, 'scheduling.list_assignments', {'trainer_id': selected_trainer_id, 'batch_id': selected_batch_id, 'status': selected_status, 'date_from': date_from, 'date_to': date_to}) }}
+{% endblock %}

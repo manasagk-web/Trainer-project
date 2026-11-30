@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My Feedback | Trainer Platform{% endblock %}
+{% block page_heading %}My Performance &amp; Feedback{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h2 class="h4 fw-bold mb-1">My Performance Summary</h2>
+  <p class="text-muted small mb-0">Overall average rating: <strong>{{ avg_rating }} / 5</strong></p>
+</div>
+
+<div class="row g-3">
+  {% for r in reviews %}
+    <div class="col-md-6">
+      <div class="card card-clean h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-muted">{{ r.review_date.strftime('%Y-%m-%d') }} &bull; {{ r.batch.name if r.batch else 'General' }}</span>
+            <span class="badge bg-warning-subtle text-warning-emphasis">{{ r.rating }} / 5 <i class="bi bi-star-fill"></i></span>
+          </div>
+          <div class="small text-muted mb-2">
+            Punctuality: <strong>{{ r.punctuality_score }}</strong> &bull;
+            Delivery: <strong>{{ r.delivery_score }}</strong> &bull;
+            Engagement: <strong>{{ r.engagement_score }}</strong>
+          </div>
+          <p class="mb-0 small">{{ r.feedback_comments or 'No written feedback.' }}</p>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="col-12">
+      <div class="card card-clean p-4 text-center text-muted">No performance reviews recorded yet.</div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
